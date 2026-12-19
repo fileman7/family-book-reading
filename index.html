@@ -21,19 +21,21 @@
   #splash img { width:112px; height:112px; border-radius:26px; box-shadow:0 18px 40px -12px rgba(0,0,0,.6); }
   #splash p { margin:0; font-size:15px; opacity:.75; }
   #splash.hide { opacity:0; pointer-events:none; }
-  #splash .err { display:none; max-width:280px; text-align:center; line-height:1.6; opacity:1; }
+  #splash .err, #splash .slow { display:none; max-width:280px; text-align:center; line-height:1.6; opacity:1; }
   #splash.offline .err { display:block; }
-  #splash.offline .wait { display:none; }
+  #splash.slow .slow { display:block; }
+  #splash.offline .wait, #splash.slow .wait { display:none; }
   #splash button { display:none; margin-top:6px; height:44px; padding:0 22px; border:0; border-radius:12px;
                    background:#fff; color:#100141; font-family:inherit; font-size:15px; font-weight:600; }
-  #splash.offline button { display:block; }
+  #splash.offline button, #splash.slow button { display:block; }
 </style>
 </head>
 <body>
 <div id="splash">
-  <img src="icons/icon-192.png" alt="">
+  <img src="icons/icon-192.png" alt="" onerror="this.style.visibility='hidden'">
   <p class="wait">서재를 여는 중…</p>
   <p class="err">인터넷에 연결되어 있지 않아요.<br>연결을 확인한 뒤 다시 시도해주세요.</p>
+  <p class="slow">서재가 열리지 않아요.<br>잠시 후 다시 시도해주세요.</p>
   <button id="retry">다시 시도</button>
 </div>
 <iframe id="app" title="가족 독서 기록"
@@ -48,17 +50,31 @@
   var app = document.getElementById('app');
   var splash = document.getElementById('splash');
 
+  // 시작 화면이 영원히 남지 않도록: 8초 안에 안 열리면 한 번 더 시도하고,
+  // 그래도 안 되면(18초) 안내와 '다시 시도' 버튼을 보여준다.
+  var tries = 0, timer = null, loaded = false;
   function start() {
+    clearTimeout(timer);
+    loaded = false;
     if (!navigator.onLine) { splash.classList.add('offline'); return; }
-    splash.classList.remove('offline', 'hide');
-    // 바로가기·공유로 #book=… 이 붙어 열리면 그 책으로
-    app.src = APP_URL + (location.hash || '');
+    splash.classList.remove('offline', 'slow', 'hide');
+    // 바로가기·공유로 #book=… 이 붙어 열리면 그 책으로. 시도마다 주소를 달리해 막힌 연결을 다시 맺는다.
+    var sep = APP_URL.indexOf('?') === -1 ? '?' : '&';
+    app.src = APP_URL + (tries ? sep + 'r=' + Date.now() : '') + (location.hash || '');
+    timer = setTimeout(function () {
+      if (loaded) return;
+      if (tries === 0) { tries++; start(); return; }
+      splash.classList.add('slow');
+    }, tries === 0 ? 8000 : 10000);
   }
   // 웹 앱 화면이 그려질 시간을 조금 준 뒤 시작 화면을 걷는다
   app.addEventListener('load', function () {
+    if (!app.getAttribute('src')) return;
+    loaded = true;
+    clearTimeout(timer);
     setTimeout(function () { splash.classList.add('hide'); }, 400);
   });
-  document.getElementById('retry').onclick = start;
+  document.getElementById('retry').onclick = function () { tries = 1; start(); };
   window.addEventListener('online', function () { if (splash.classList.contains('offline')) start(); });
 
   start();
