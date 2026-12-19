@@ -1,6 +1,6 @@
 {
-  "name": "우리집 독서 기록",
-  "short_name": "독서 기록",
+  "name": "가족 독서 기록",
+  "short_name": "가족 독서 기록",
   "description": "가족 독서 토론을 위한 책·감상·구절 기록",
   "id": "./",
   "start_url": "./",
@@ -11,8 +11,23 @@
   "theme_color": "#ffffff",
   "lang": "ko",
   "icons": [
-    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ]
 }

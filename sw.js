@@ -1,6 +1,6 @@
 // 앱 껍데기(시작 화면·아이콘)만 저장해 두어 앱이 바로 열리게 한다.
 // 책 데이터는 Apps Script 웹 앱이 매번 가져오므로 여기서 저장하지 않는다.
-const CACHE = 'reading-shell-v1';
+const CACHE = 'reading-shell-v2';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/favicon.png'];
 
